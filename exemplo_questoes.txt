@@ -1,0 +1,39 @@
+M: Cálculo
+P: Qual é a derivada de f(x) = x²?
+A) 2x
+B) x²
+C) 2
+D) x
+R: 2x
+
+M: Cálculo
+P: O que é uma integral definida?
+A) A área sob a curva entre dois pontos
+B) A derivada de uma função
+C) O limite de uma função
+D) A tangente de uma curva
+R: A área sob a curva entre dois pontos
+
+M: Direito Civil
+P: O que é personalidade jurídica?
+A) A aptidão para ser titular de direitos e deveres
+B) A capacidade de assinar contratos
+C) O direito de votar
+D) A maioridade civil
+R: A aptidão para ser titular de direitos e deveres
+
+M: Biologia
+P: Qual organela é responsável pela respiração celular?
+A) Mitocôndria
+B) Ribossomo
+C) Núcleo
+D) Vacúolo
+R: Mitocôndria
+
+M: Biologia
+P: O que é fotossíntese?
+A) Processo de produção de energia usando luz solar
+B) Processo de digestão celular
+C) Divisão celular
+D) Transporte de oxigênio no sangue
+R: Processo de produção de energia usando luz solar
