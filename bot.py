@@ -1,4 +1,7 @@
 import logging
+import os
+import threading
+from http.server import HTTPServer, BaseHTTPRequestHandler
 import json
 import random
 from datetime import time
@@ -15,14 +18,30 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-db = Database()
+try:
+    db = Database()
+except Exception as e:
+    import traceback
+    print("ERRO AO CONECTAR NO SUPABASE:", e)
+    traceback.print_exc()
+    raise
 
-# Estados da conversa para cadastro de questão
-(
-    ADD_MATERIA, ADD_PERGUNTA, ADD_ALTERNATIVAS,
-    ADD_RESPOSTA_CORRETA, QUIZ_RESPONDENDO
-) = range(5)
+# ── Health check server (exigido pelo Render Free) ───────────
+class _HealthHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b"OK")
+    def log_message(self, *args): pass
 
+def _start_health_server():
+    port = int(os.environ.get("PORT", 8080))
+    HTTPServer(("0.0.0.0", port), _HealthHandler).serve_forever()
+
+threading.Thread(target=_start_health_server, daemon=True).start()
+# ─────────────────────────────────────────────────────────────
+
+# ─────────────────────────────────────────────
 # ─────────────────────────────────────────────
 # HELPERS
 # ─────────────────────────────────────────────
@@ -519,10 +538,19 @@ async def exportar(update: Update, context: ContextTypes.DEFAULT_TYPE):
 # ─────────────────────────────────────────────
 
 def main():
-    import os
     TOKEN = os.environ.get("TELEGRAM_TOKEN")
-    if not TOKEN:
-        raise ValueError("Defina a variável de ambiente TELEGRAM_TOKEN")
+    SUPABASE_URL = os.environ.get("SUPABASE_URL")
+    SUPABASE_KEY = os.environ.get("SUPABASE_KEY")
+
+    faltando = [k for k, v in {
+        "TELEGRAM_TOKEN": TOKEN,
+        "SUPABASE_URL": SUPABASE_URL,
+        "SUPABASE_KEY": SUPABASE_KEY,
+    }.items() if not v]
+
+    if faltando:
+        print(f"ERRO: Variaveis nao definidas: {', '.join(faltando)}")
+        raise SystemExit(1)
 
     app = Application.builder().token(TOKEN).build()
 
@@ -561,6 +589,11 @@ def main():
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, receber_horario))
 
     logger.info("Bot iniciado!")
+
+    # Python 3.12+ exige event loop explícito quando há threads ativas
+    import asyncio
+    loop = asyncio.new_event_loop()
+    asyncio.set_event_loop(loop)
     app.run_polling()
 
 
